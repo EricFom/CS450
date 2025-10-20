@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Cracker - Cybersecurity Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e);
+            color: #00ff00;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px #ff6b6b;
+            font-size: 2.5em;
+        }
+
+        .target-info {
+            background: rgba(0, 50, 0, 0.8);
+            border: 1px solid #00ff00;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .target-info h2 {
+            color: #ffff00;
+            margin-bottom: 15px;
+            text-decoration: underline;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .info-label {
+            color: #88ff88;
+            font-weight: bold;
+        }
+
+        .password-display {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .password-boxes {
+            display: inline-flex;
+            gap: 5px;
+            margin: 20px 0;
+        }
+
+        .password-box {
+            width: 40px;
+            height: 50px;
+            border: 2px solid #00ff00;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffff00;
+            border-radius: 5px;
+        }
+
+        .input-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        #passwordInput {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            border-radius: 5px;
+            width: 300px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        #passwordInput:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(238, 90, 36, 0.4);
+        }
+
+        .attempts {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .attempts-left {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .feedback {
+            background: rgba(0, 0, 0, 0.9);
+            border-left: 4px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            min-height: 60px;
+        }
+
+        .feedback.success {
+            border-left-color: #00ff00;
+            color: #00ff00;
+        }
+
+        .feedback.error {
+            border-left-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .hints {
+            background: rgba(50, 50, 0, 0.8);
+            border: 1px solid #ffff00;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .hints h3 {
+            color: #ffff00;
+            margin-bottom: 10px;
+        }
+
+        .game-over {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            background: rgba(50, 0, 0, 0.8);
+        }
+
+        .success-message {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            background: rgba(0, 50, 0, 0.8);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ffff00, #00ff00);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔓 PASSWORD CRACKER 🔓</h1>
+        
+        <div class="target-info">
+            <h2>TARGET PROFILE</h2>
+            <div class="info-grid" id="targetInfo">
+                <!-- Target info will be populated here -->
+            </div>
+        </div>
+
+        <div class="password-display">
+            <h3>PASSWORD LENGTH: 8 CHARACTERS</h3>
+            <div class="password-boxes" id="passwordBoxes">
+                <!-- Password boxes will be generated here -->
+            </div>
+        </div>
+
+        <div class="attempts">
+            Attempts remaining: <span class="attempts-left" id="attemptsLeft">3</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="input-section">
+            <input type="text" id="passwordInput" placeholder="ENTER PASSWORD GUESS" maxlength="8">
+            <br>
+            <button class="btn" onclick="checkPassword()">CRACK PASSWORD</button>
+            <button class="btn" onclick="newTarget()">NEW TARGET</button>
+        </div>
+
+        <div class="feedback" id="feedback">
+            Enter your password guess above. Use the target's personal information to deduce their password!
+        </div>
+
+        <div class="hints" id="hints" style="display: none;">
+            <h3>💡 CYBERSECURITY HINTS</h3>
+            <div id="hintsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const targets = [
+            {
+                name: "Sarah Johnson",
+                age: 28,
+                pet: "Fluffy",
+                birthYear: 1995,
+                hobby: "Tennis",
+                password: "SARAH95F",
+                hints: [
+                    "Many people use their name + birth year + first letter of pet's name",
+                    "Common pattern: [Name][Year][Initial]",
+                    "Birth year often appears in passwords"
+                ]
+            },
+            {
+                name: "Mike Chen",
+                age: 34,
+                pet: "Rover",
+                birthYear: 1989,
+                hobby: "Gaming",
+                password: "MIKE1989",
+                hints: [
+                    "Simple combination of first name and birth year",
+                    "Very common weak password pattern",
+                    "No special characters or complexity"
+                ]
+            },
+            {
+                name: "Lisa Brown",
+                age: 25,
+                pet: "Whiskers",
+                birthYear: 1998,
+                hobby: "Reading",
+                password: "LISA98WH",
+                hints: [
+                    "Name + last 2 digits of birth year + pet initials",
+                    "Shortened year format is common",
+                    "Pet names often abbreviated"
+                ]
+            },
+            {
+                name: "David Wilson",
+                age: 31,
+                pet: "Buddy",
+                birthYear: 1992,
+                hobby: "Cooking",
+                password: "DBUDDY92",
+                hints: [
+                    "First initial + pet name + birth year",
+                    "Pet names are frequently used in passwords",
+                    "Personal information combination"
+                ]
+            },
+            {
+                name: "Emma Davis",
+                age: 29,
+                pet: "Charlie",
+                birthYear: 1994,
+                hobby: "Yoga",
+                password: "EMMA94CH",
+                hints: [
+                    "Name + birth year + pet initials",
+                    "Two-letter abbreviations are common",
+                    "Birth year placement varies"
+                ]
+            }
+        ];
+
+        let currentTarget = null;
+        let attemptsLeft = 3;
+        let gameWon = false;
+
+        function newTarget() {
+            currentTarget = targets[Math.floor(Math.random() * targets.length)];
+            attemptsLeft = 3;
+            gameWon = false;
+            
+            displayTargetInfo();
+            resetPasswordDisplay();
+            updateAttemptsDisplay();
+            resetFeedback();
+            hideHints();
+            updateProgress(0);
+            
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').disabled = false;
+        }
+
+        function displayTargetInfo() {
+            const targetInfo = document.getElementById('targetInfo');
+            targetInfo.innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">Name:</span>
+                    <span>${currentTarget.name}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Age:</span>
+                    <span>${currentTarget.age}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Birth Year:</span>
+                    <span>${currentTarget.birthYear}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Pet Name:</span>
+                    <span>${currentTarget.pet}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Hobby:</span>
+                    <span>${currentTarget.hobby}</span>
+                </div>
+            `;
+        }
+
+        function resetPasswordDisplay() {
+            const passwordBoxes = document.getElementById('passwordBoxes');
+            passwordBoxes.innerHTML = '';
+            
+            for (let i = 0; i < 8; i++) {
+                const box = document.createElement('div');
+                box.className = 'password-box';
+                box.id = `box-${i}`;
+                passwordBoxes.appendChild(box);
+            }
+        }
+
+        function updateAttemptsDisplay() {
+            document.getElementById('attemptsLeft').textContent = attemptsLeft;
+        }
+
+        function resetFeedback() {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback';
+            feedback.textContent = 'Enter your password guess above. Use the target\'s personal information to deduce their password!';
+        }
+
+        function hideHints() {
+            document.getElementById('hints').style.display = 'none';
+        }
+
+        function showHints() {
+            const hints = document.getElementById('hints');
+            const hintsContent = document.getElementById('hintsContent');
+            
+            let hintText = '';
+            const maxHints = 3 - attemptsLeft;
+            for (let i = 0; i < Math.min(maxHints, currentTarget.hints.length); i++) {
+                hintText += `• ${currentTarget.hints[i]}<br>`;
+            }
+            
+            hintsContent.innerHTML = hintText;
+            hints.style.display = 'block';
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+        }
+
+        function checkPassword() {
+            if (gameWon || attemptsLeft === 0) return;
+            
+            const guess = document.getElementById('passwordInput').value.toUpperCase().trim();
+            
+            if (guess.length !== 8) {
+                showFeedback('Password must be exactly 8 characters!', 'error');
+                return;
+            }
+
+            attemptsLeft--;
+            updateAttemptsDisplay();
+
+            if (guess === currentTarget.password) {
+                // Success!
+                gameWon = true;
+                showPasswordLetters(guess);
+                showFeedback('🎉 PASSWORD CRACKED! Great work, cyber detective!', 'success');
+                updateProgress(100);
+                document.getElementById('passwordInput').disabled = true;
+            } else {
+                // Analyze the guess
+                const analysis = analyzeGuess(guess, currentTarget.password);
+                showPasswordFeedback(guess, analysis);
+                
+                let feedbackText = `Incorrect! `;
+                if (analysis.correctPositions > 0) {
+                    feedbackText += `${analysis.correctPositions} letters in correct positions. `;
+                }
+                if (analysis.correctLetters > analysis.correctPositions) {
+                    feedbackText += `${analysis.correctLetters - analysis.correctPositions} correct letters in wrong positions. `;
+                }
+                
+                if (attemptsLeft === 0) {
+                    feedbackText += `\n\n💀 ACCESS DENIED! The password was: ${currentTarget.password}`;
+                    document.getElementById('passwordInput').disabled = true;
+                    showFeedback(feedbackText, 'error');
+                } else {
+                    showFeedback(feedbackText, 'error');
+                    showHints();
+                }
+                
+                updateProgress((3 - attemptsLeft) * 33);
+            }
+        }
+
+        function analyzeGuess(guess, correct) {
+            let correctPositions = 0;
+            let correctLetters = 0;
+            
+            // Count correct positions
+            for (let i = 0; i < 8; i++) {
+                if (guess[i] === correct[i]) {
+                    correctPositions++;
+                }
+            }
+            
+            // Count correct letters (including correct positions)
+            for (let char of guess) {
+                if (correct.includes(char)) {
+                    correctLetters++;
+                }
+            }
+            
+            return { correctPositions, correctLetters };
+        }
+
+        function showPasswordFeedback(guess, analysis) {
+            for (let i = 0; i < 8; i++) {
+                const box = document.getElementById(`box-${i}`);
+                const guessChar = guess[i];
+                const correctChar = currentTarget.password[i];
+                
+                box.textContent = guessChar;
+                
+                if (guessChar === correctChar) {
+                    // Correct position
+                    box.style.backgroundColor = '#00aa00';
+                    box.style.color = '#ffffff';
+                } else if (currentTarget.password.includes(guessChar)) {
+                    // Correct letter, wrong position
+                    box.style.backgroundColor = '#ccaa00';
+                    box.style.color = '#000000';
+                } else {
+                    // Wrong letter
+                    box.style.backgroundColor = '#aa0000';
+                    box.style.color = '#ffffff';
+                }
+            }
+        }
+
+        function showPasswordLetters(password) {
+            for (let i = 0; i < 8; i++) {
+                const box = document.getElementById(`box-${i}`);
+                box.textContent = password[i];
+                box.style.backgroundColor = '#00aa00';
+                box.style.color = '#ffffff';
+            }
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = `feedback ${type}`;
+            feedback.innerHTML = message.replace(/\n/g, '<br>');
+        }
+
+        // Event listeners
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Initialize game
+        newTarget();
+    </script>
+</body>
+</html>
